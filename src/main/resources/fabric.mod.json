@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "minime",
+  "version": "${version}",
+  "name": "MiniMe Cosmetics",
+  "description": "A tiny 3D mini-me on your player. Visible in F5 / freecam.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.minime.MiniMeMod"],
+    "client": ["dev.minime.client.MiniMeClient"]
+  },
+  "mixins": [{ "config": "minime.mixins.json", "environment": "client" }],
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
