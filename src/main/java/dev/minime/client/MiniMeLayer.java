@@ -2,6 +2,9 @@ package dev.minime.client;
 
 import java.util.UUID;
 
+import org.joml.Matrix4f;
+import org.joml.Quaternionfc;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
@@ -96,7 +99,7 @@ public class MiniMeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             case FOREARM -> {
                 parent.leftArm.translateAndRotate(pose);
                 move(pose, slimSkin ? 0.5f : 1, 7, -2);
-                pose.mulPose(Axis.XP.rotation(-parent.leftArm.xRot)); // Mini bleibt aufrecht
+                rotate(pose, Axis.XP.rotation(-parent.leftArm.xRot)); // Mini bleibt aufrecht
                 ref = 24;
             }
             case FLOATING -> {
@@ -106,7 +109,7 @@ public class MiniMeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
             case HEADSTAND -> {
                 parent.head.translateAndRotate(pose);
                 move(pose, 0, -8.5f, 0);
-                pose.mulPose(Axis.ZP.rotationDegrees(180));
+                rotate(pose, Axis.ZP.rotationDegrees(180));
                 ref = -8.5f;
             }
             case MEDITATION -> {
@@ -125,15 +128,20 @@ public class MiniMeLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
         pose.scale(scale, scale, scale);
         pose.translate(0, -ref / 16f, 0);
-        if (mini.pose == Pose.RIGHT_ARM) pose.mulPose(Axis.YP.rotationDegrees(180)); // Gesicht zum Arm
+        if (mini.pose == Pose.RIGHT_ARM) rotate(pose, Axis.YP.rotationDegrees(180)); // Gesicht zum Arm
 
         if (mini.trick == Tricks.Trick.BACKFLIP || mini.trick == Tricks.Trick.SPIN) {
             float center = 8 / 16f; // Körpermitte
             pose.translate(0, center, 0);
-            if (mini.trick == Tricks.Trick.BACKFLIP) pose.mulPose(Axis.XP.rotationDegrees(-360 * p));
-            else pose.mulPose(Axis.YP.rotationDegrees(360 * p));
+            if (mini.trick == Tricks.Trick.BACKFLIP) rotate(pose, Axis.XP.rotationDegrees(-360 * p));
+            else rotate(pose, Axis.YP.rotationDegrees(360 * p));
             pose.translate(0, -center, 0);
         }
+    }
+
+    // PoseStack.mulPose nimmt in 26.3 keine Quaternion, nur eine Matrix
+    private static void rotate(PoseStack pose, Quaternionfc rotation) {
+        pose.mulPose(new Matrix4f().rotation(rotation));
     }
 
     private static void move(PoseStack pose, float x, float y, float z) {
